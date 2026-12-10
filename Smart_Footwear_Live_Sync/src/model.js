@@ -1,0 +1,5 @@
+export const regions=['heel','mid','toe'];
+export const numeric=['heel','mid','toe','heelRaw','midRaw','toeRaw','steps','pitch','roll','ax','ay','az','gx','gy','gz','acceleration','motion'];
+export function normalize(x){if(!x||typeof x!=='object'||Array.isArray(x)||!['ON','OFF'].includes(x.status))throw Error('Invalid device JSON or missing status');let d={status:x.status};for(const k of numeric)d[k]=typeof x[k]==='number'&&Number.isFinite(x[k])?x[k]:null;for(const k of ['activity','pressure','mpu'])d[k]=typeof x[k]==='string'?x[k]:null;return d;}
+export function summarize(samples){const avg=k=>{const a=samples.map(s=>s.data[k]).filter(Number.isFinite);return a.length?a.reduce((a,b)=>a+b,0)/a.length:null};let steps=0,known=false,prev=null;for(const s of samples){const n=s.data.steps;if(Number.isFinite(n)){if(prev!==null){steps+=n>=prev?n-prev:n;known=true}prev=n}}return {steps:known?steps:null,heel:avg('heel'),mid:avg('mid'),toe:avg('toe'),walking:samples.filter(s=>s.data.activity==='WALKING').length,total:samples.length};}
+export const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'—';
